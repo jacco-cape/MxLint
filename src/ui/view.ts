@@ -206,6 +206,15 @@ export function renderPane(root: HTMLElement, settings: Settings, handlers: Pane
         else shortBranch.value = String(current.shortBranchActions);
     };
 
+    const centerLoop = el("input") as HTMLInputElement;
+    centerLoop.type = "checkbox";
+    centerLoop.checked = settings.centerLoopContent;
+    centerLoop.setAttribute("aria-label", "Center loop content");
+    centerLoop.onchange = () => change({ centerLoopContent: centerLoop.checked });
+
+    const centerLoopToggle = el("label", "switch");
+    centerLoopToggle.append(centerLoop, el("span"));
+
     const keepAnnotations = el("input") as HTMLInputElement;
     keepAnnotations.type = "checkbox";
     keepAnnotations.checked = settings.keepAnnotationsInLoops;
@@ -252,6 +261,7 @@ export function renderPane(root: HTMLElement, settings: Settings, handlers: Pane
             row("Short branch", "A false outcome, error handler or object type outcome with up to this many actions before its end event runs straight down.", field(shortBranch, "actions")),
             row("Variable name space", "Extra room below an activity's variable name.", field(labelGap)),
             row("Tolerance", "Allowed deviation when checking.", field(tolerance)),
+            row("Tall loops", "The loop's first row runs through its middle, in line with the flow around it. Off: loops are as small as possible.", centerLoopToggle),
             row("Keep annotations inside loops", "A loop grows to fit the annotations in it.", keepAnnotationsToggle)
         ),
         div("actions", fix, reset, status),
@@ -315,7 +325,7 @@ function ruleItems(s: Settings): HTMLElement[] {
         ["Merges", "A merge goes where the lines into it are straightest and stay clear of other objects. A false outcome drops straight into its merge where possible, even if the decision moves right for it."],
         ["Labels", `Variable names under activities, and return values under end events, get ${s.variableLabelGap}px of room below them. A name wider than its activity makes the arrow beside it longer only where needed to keep it 8px from the next label.`],
         ["No lines through objects", "Curved arrows follow the planned route around objects. A branch that would run its line under a loop or other object moves down until it is clear."],
-        ["Loops", `Loops are sized tightly around their contents${s.keepAnnotationsInLoops ? " and the annotations in them" : ""}, with the contents beside or below the iterator, whichever makes the loop smaller.`],
+        ["Loops", s.centerLoopContent ? `Loops are as tall above the flow's row as below it${s.keepAnnotationsInLoops ? ", with room for the annotations in them" : ""}, with the iterator at the top and the first row of the loop on its middle line.`: `Loops are sized tightly around their contents${s.keepAnnotationsInLoops ? " and the annotations in them" : ""}, with the contents beside or below the iterator, whichever makes the loop smaller.`],
         ["What stays put", "The start event, parameters and free annotations stay where they are. An annotation attached to an object moves along with it."],
         ["When it runs", s.autoFix ? `Automatically, ${s.autoFixDelay}s after your last change to the open flow, or when you press "Fix current flow". Undo (Ctrl+Z) reverts a fix.` : `When you press "Fix current flow" (auto-fix is off). Undo (Ctrl+Z) reverts a fix.`]
     ];

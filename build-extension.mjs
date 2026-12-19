@@ -3,6 +3,8 @@ import fs from "node:fs/promises"
 import {copyToAppPlugin, copyManifestPlugin, commonConfig} from "./build.helpers.mjs"
 import parseArgs from "minimist"
 
+process.loadEnvFile('.env')
+
 const outDir = `dist/mxlint`
 // Path to the Mendix app folder (the one containing the .mpr). Can be overridden with MX_APP_DIR.
 const appDir = process.env.MX_APP_DIR ?? ""

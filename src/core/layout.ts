@@ -33,6 +33,10 @@ const MAX_ATTEMPTS = 20000;
 const MAX_BRANCH_SHIFT = 300;
 /** Space between a loop's border and its contents. */
 const LOOP_PADDING = 20;
+/** Space between a loop's border and its contents for tall loops. */
+const LOOP_PADDING_COMPACT = 10;
+/** Extra space between the iterator's label and the contents below it, so Studio Pro's hover badges stay clear of the text. */
+const ITERATOR_GAP = 15;
 
 interface MergeInput {
     flow: SequenceFlow;
@@ -175,8 +179,7 @@ function layoutContainer(
         warnings.push(`${placer.forcedPlacements} branch(es) could not be placed without overlapping other objects.`);
     }
 
-    if (loop) fitLoop(loop, objects, placer.placed, annotationsIn(doc, graph, containerId), settings.keepAnnotationsInLoops);
-
+if (loop) fitLoop(loop, objects, placer.placed, annotationsIn(doc, graph, containerId), settings.keepAnnotationsInLoops, settings.centerLoopContent, starts[0]?.$ID);
     for (const [id, p] of placer.placed) positions.set(id, { x: Math.round(p.x), y: Math.round(p.y) });
 }
 
@@ -191,9 +194,10 @@ function fitLoop(
     objects: Microflows.MicroflowObject[],
     placed: Map<string, Point>,
     annotations: { annotation: Microflows.MicroflowObject; attachedTo?: Microflows.MicroflowObject }[],
-    keepAnnotations: boolean
+    keepAnnotations: boolean,
+    centered: boolean,
+    anchorId?: string
 ) {
-    // Annotations first get their position next to the laid-out objects (before the loop's contents are shifted).
     for (const { annotation, attachedTo } of annotations) {
         const delta = attachedTo
             ? { x: placed.get(attachedTo.$ID)!.x - attachedTo.relativeMiddlePoint.x, y: placed.get(attachedTo.$ID)!.y - attachedTo.relativeMiddlePoint.y }
@@ -201,22 +205,45 @@ function fitLoop(
         placed.set(annotation.$ID, { x: annotation.relativeMiddlePoint.x + delta.x, y: annotation.relativeMiddlePoint.y + delta.y });
     }
 
-    // The full drawn labels count here (not the arrow spacing setting), so text never touches the loop's border.
     const inside = keepAnnotations ? [...objects, ...annotations.map(a => a.annotation)] : objects;
     const content = boundingBox(inside.map(o => drawnRect(o, placed.get(o.$ID)!)));
     const width = content.right - content.left;
     const height = content.bottom - content.top;
     const zone = iteratorZone(loop);
-    const beside = { left: zone.right + LABEL_MARGIN, top: LOOP_PADDING };
-    const below = { left: LOOP_PADDING, top: zone.bottom + LABEL_MARGIN };
-    const area = (corner: { left: number; top: number }) => (corner.left + width + LOOP_PADDING) * (corner.top + height + LOOP_PADDING);
-    const corner = area(beside) <= area(below) ? beside : below;
 
-    const shiftX = corner.left - content.left;
-    const shiftY = corner.top - content.top;
+    let left: number;
+    let top: number;
+    let size: { width: number; height: number };
+
+    if (centered) {
+        // Tall: iterator on top, first row on the middle line.
+        const rowY = anchorId !== undefined ? placed.get(anchorId)!.y : (content.top + content.bottom) / 2;
+        const minHalf = Math.max(
+            rowY - content.top + zone.bottom + LABEL_MARGIN + ITERATOR_GAP,
+            content.bottom - rowY + LOOP_PADDING_COMPACT
+        );
+        const half = Math.ceil(minHalf / 5) * 5;
+
+        left = LOOP_PADDING_COMPACT;
+        top = content.top + (half - rowY);
+        size = {
+            width: Math.round(Math.max(left + width + LOOP_PADDING_COMPACT, zone.right + LOOP_PADDING_COMPACT)),
+            height: half * 2
+        };
+    } else {
+        // Compact: contents beside or below the iterator, whichever is smaller.
+        const beside = { left: zone.right + LABEL_MARGIN, top: LOOP_PADDING };
+        const below = { left: LOOP_PADDING, top: zone.bottom + LABEL_MARGIN };
+        const area = (c: { left: number; top: number }) => (c.left + width + LOOP_PADDING) * (c.top + height + LOOP_PADDING);
+        const corner = area(beside) <= area(below) ? beside : below;
+        left = corner.left;
+        top = corner.top;
+        size = { width: Math.round(corner.left + width + LOOP_PADDING), height: Math.round(corner.top + height + LOOP_PADDING) };
+    }
+
+    const shiftX = left - content.left;
+    const shiftY = top - content.top;
     for (const [id, p] of placed) placed.set(id, { x: p.x + shiftX, y: p.y + shiftY });
-
-    const size = { width: Math.round(corner.left + width + LOOP_PADDING), height: Math.round(corner.top + height + LOOP_PADDING) };
     if (size.width !== loop.size.width || size.height !== loop.size.height) loop.size = size;
 }
 

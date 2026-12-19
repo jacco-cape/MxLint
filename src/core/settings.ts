@@ -10,6 +10,8 @@ export interface Settings {
     autoFixDelay: number;
     /** Extra space below activities that show a variable name, so arrows and objects below clear the text. */
     variableLabelGap: number;
+    /** Tall loops: the iterator at the top and the first row of the loop on the loop's middle line. Off: compact loops. */
+    centerLoopContent: boolean;
     /** Size loops around the annotations inside them too, so those stay within the loop's border. */
     keepAnnotationsInLoops: boolean;
     /** Lay out decisions' true and false outcomes; when off, they keep the layout the developer drew. */
@@ -33,6 +35,7 @@ export const DEFAULT_SETTINGS: Settings = {
     autoFix: true,
     autoFixDelay: 1.5,
     variableLabelGap: 30,
+    centerLoopContent: false,
     keepAnnotationsInLoops: true,
     fixHappyPath: true,
     shortBranchActions: 3,
@@ -63,6 +66,7 @@ export function parseSettings(text: string | null | undefined): Settings {
         autoFix: typeof raw.autoFix === "boolean" ? raw.autoFix : DEFAULT_SETTINGS.autoFix,
         autoFixDelay: Math.max(MIN_AUTO_FIX_DELAY, nonNegativeNumber(raw.autoFixDelay, DEFAULT_SETTINGS.autoFixDelay)),
         variableLabelGap: nonNegativeNumber(raw.variableLabelGap, DEFAULT_SETTINGS.variableLabelGap),
+        centerLoopContent: typeof raw.centerLoopContent === "boolean" ? raw.centerLoopContent : DEFAULT_SETTINGS.centerLoopContent,
         keepAnnotationsInLoops: typeof raw.keepAnnotationsInLoops === "boolean" ? raw.keepAnnotationsInLoops : DEFAULT_SETTINGS.keepAnnotationsInLoops,
         fixHappyPath: typeof raw.fixHappyPath === "boolean" ? raw.fixHappyPath : DEFAULT_SETTINGS.fixHappyPath,
         shortBranchActions:
