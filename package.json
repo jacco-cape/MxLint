@@ -7,8 +7,7 @@
   "scripts": {
     "build": "tsc --noEmit && node build-extension.mjs",
     "build:dev": "tsc --noEmit && node build-extension.mjs --watch",
-    "test": "esbuild test/*.test.ts --bundle --platform=node --format=esm --outdir=dist-test --out-extension:.js=.mjs --log-level=warning && node --test dist-test/"
-  },
+    "test": "esbuild test/*.test.ts --bundle --platform=node --format=esm --out-extension:.js=.mjs --outdir=dist-test && node --test dist-test/captions.test.mjs dist-test/labels.test.mjs dist-test/layout.test.mjs dist-test/lint.test.mjs dist-test/naming.test.mjs"  },
   "dependencies": {
     "@mendix/extensions-api": "0.11.4-mendix.11.12.4"
   },

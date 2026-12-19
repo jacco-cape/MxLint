@@ -31,8 +31,8 @@ export interface Settings {
 export const MIN_AUTO_FIX_DELAY = 0;
 
 export const DEFAULT_SETTINGS: Settings = {
-    arrowLength: 20,
-    decisionArrowLength: 50,
+    arrowLength: 14,
+    decisionArrowLength: 40,
     tolerance: 2,
     autoFix: true,
     autoFixDelay: 1.5,
