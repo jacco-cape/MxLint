@@ -48,17 +48,44 @@ export function arrowLengthFrom(origin: { $Type: string }, settings: Settings): 
     return decision ? settings.decisionArrowLength : settings.arrowLength;
 }
 
-/** File in the app directory that stores the settings; each developer's own (the app's .gitignore lists it). */
+/** File in the app directory with the settings of the whole project; commit it so everyone formats the same way. */
 export const SETTINGS_FILE = "mxlint.json";
+/** File with the settings that belong to one person; the app's .gitignore lists it. */
+export const USER_SETTINGS_FILE = "mxlint.user.json";
+/** Settings that each person chooses for themselves, instead of the project. */
+const USER_KEYS: (keyof Settings)[] = ["autoFix", "autoFixDelay"];
 
-export function parseSettings(text: string | null | undefined): Settings {
-    if (!text) return { ...DEFAULT_SETTINGS };
-    let raw: Partial<Settings>;
+function parseJson(text: string | null | undefined): Record<string, unknown> {
+    if (!text) return {};
     try {
-        raw = JSON.parse(text);
+        const value: unknown = JSON.parse(text);
+        return value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
     } catch {
-        return { ...DEFAULT_SETTINGS };
+        return {};
     }
+}
+
+export function parseSettings(projectText: string | null | undefined, userText?: string | null): Settings {
+    const project = parseJson(projectText);
+    const user = parseJson(userText);
+    // Personal settings come only from the personal file, so a value someone committed in the project file by mistake
+    // (or from before this split) does not decide for everybody.
+    const raw: Record<string, unknown> = { ...project };
+    for (const key of USER_KEYS) raw[key] = user[key];
+    return parseRaw(raw);
+}
+
+/** Splits settings into what is saved for the project and what is saved for this person. */
+export function splitSettings(settings: Settings): { project: Record<string, unknown>; user: Record<string, unknown> } {
+    const project: Record<string, unknown> = {};
+    const user: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(settings)) {
+        (USER_KEYS.includes(key as keyof Settings) ? user : project)[key] = value;
+    }
+    return { project, user };
+}
+
+function parseRaw(raw: Record<string, unknown>): Settings {
     return {
         arrowLength: positiveNumber(raw.arrowLength, DEFAULT_SETTINGS.arrowLength),
         decisionArrowLength: positiveNumber(raw.decisionArrowLength, DEFAULT_SETTINGS.decisionArrowLength),

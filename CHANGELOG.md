@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.1.0
+
+Settings per project, and an optional tall loop layout.
+
+### Added
+
+- **Tall loops.** The new setting `centerLoopContent` (off by default) sizes a loop with the iterator at the top and the
+  first row of the loop on the loop's middle line, in line with the flow around it. Off keeps the compact loops of
+  before.
+
+### Changed
+
+- **Settings are per project.** `mxlint.json` holds the settings of the whole project and should be committed, so
+  everyone formats flows the same way. `autoFix` and `autoFixDelay` are personal and moved to `mxlint.user.json`
+  (add it to the app's `.gitignore`). To migrate: remove `mxlint.json` from the app's `.gitignore`, add
+  `mxlint.user.json`, commit `mxlint.json`, and have colleagues delete their own untracked `mxlint.json` before they
+  pull. A value of `autoFix` or `autoFixDelay` left in `mxlint.json` is ignored.
+
 ## 1.0.2
 
 Layout fixes for rows of decisions with short branches, and for decisions that start a branch.

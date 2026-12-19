@@ -31,12 +31,24 @@ Like Studio Pro, the label is two lines: the variable name and its type (e.g. "L
 measured in the editor's 11px Segoe UI, so the visible texts end up 8px apart. When a type cannot be worked out, the longest likely text is assumed. Other
 objects only need to keep clear of a label, not a full arrow length.
 
-Settings live in `mxlint.json` in the app directory. They are your own: add `/mxlint.json` to the app's `.gitignore`
-(next to `/project-settings.user.json`) so every developer keeps theirs:
+Settings live in two files in the app directory. `mxlint.json` holds the settings of the whole project: commit it, so
+everyone formats the same way. `mxlint.user.json` holds your personal settings (auto-fix and its delay): add
+`/mxlint.user.json` to the app's `.gitignore`, next to `/project-settings.user.json`.
+
+For example, `mxlint.json`:
 
 ```json
-{ "arrowLength": 20, "decisionArrowLength": 50, "tolerance": 2, "autoFix": true, "autoFixDelay": 1.5, "variableLabelGap": 30, "keepAnnotationsInLoops": true, "fixHappyPath": true, "shortBranchActions": 3 }
+{ "arrowLength": 20, "decisionArrowLength": 50, "tolerance": 2, "variableLabelGap": 30, "keepAnnotationsInLoops": true, "fixHappyPath": true, "shortBranchActions": 3, "entityFirstVariables": true }
 ```
+
+And `mxlint.user.json`:
+
+```json
+{ "autoFix": true, "autoFixDelay": 1.5 }
+```
+
+A value that is missing from a file falls back to its default. `autoFix` and `autoFixDelay` are only read from
+`mxlint.user.json`, so a value left in `mxlint.json` has no effect.
 
 ## Names
 

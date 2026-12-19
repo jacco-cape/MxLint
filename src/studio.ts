@@ -2,7 +2,7 @@ import type { Microflows, StudioProApi } from "@mendix/extensions-api";
 import { FlowDocument, useLabels, useTextMeasurer } from "./core/graph";
 import { buildLabels } from "./labels";
 import { fixLayout } from "./core/layout";
-import { parseSettings, Settings, SETTINGS_FILE } from "./core/settings";
+import { parseSettings, Settings, SETTINGS_FILE, splitSettings, USER_SETTINGS_FILE } from "./core/settings";
 
 export const MICROFLOW = "Microflows$Microflow";
 export const NANOFLOW = "Microflows$Nanoflow";
@@ -24,16 +24,26 @@ export async function loadFlow(studioPro: StudioProApi, id: string, type: FlowTy
     return studioPro.app.model.microflows.load<Microflows.Microflow>(MICROFLOW, id);
 }
 
-export async function loadSettings(studioPro: StudioProApi): Promise<Settings> {
+async function readFile(studioPro: StudioProApi, path: string): Promise<string | null> {
     try {
-        return parseSettings(await studioPro.app.files.getFile(SETTINGS_FILE));
+        return await studioPro.app.files.getFile(path);
     } catch {
-        return parseSettings(null);
+        return null;
     }
 }
 
+export async function loadSettings(studioPro: StudioProApi): Promise<Settings> {
+    const [project, user] = await Promise.all([readFile(studioPro, SETTINGS_FILE), readFile(studioPro, USER_SETTINGS_FILE)]);
+    return parseSettings(project, user);
+}
+
 export async function saveSettings(studioPro: StudioProApi, settings: Settings): Promise<void> {
-    await studioPro.app.files.putFile(SETTINGS_FILE, JSON.stringify(settings, null, 2) + "\n");
+    const { project, user } = splitSettings(settings);
+    const text = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
+    await Promise.all([
+        studioPro.app.files.putFile(SETTINGS_FILE, text(project)),
+        studioPro.app.files.putFile(USER_SETTINGS_FILE, text(user))
+    ]);
 }
 
 /** Font of the variable label under an activity, as Studio Pro's microflow editor draws it (`--default-font-size`). */

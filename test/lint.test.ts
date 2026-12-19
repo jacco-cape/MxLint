@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { lintFlowDocument } from "../src/core/lint";
-import { DEFAULT_SETTINGS, parseSettings } from "../src/core/settings";
+import { DEFAULT_SETTINGS, parseSettings, splitSettings } from "../src/core/settings";
 import { FlowBuilder } from "./fixtures";
 
 const base = { ...DEFAULT_SETTINGS, arrowLength: 50, decisionArrowLength: 50, tolerance: 2, variableLabelGap: 20, shortBranchActions: 1 };
@@ -70,11 +70,31 @@ test("enumeration outcomes and flows into merges are not checked", () => {
 test("settings fall back to defaults for missing or invalid values", () => {
     assert.deepEqual(parseSettings(null), DEFAULT_SETTINGS);
     assert.deepEqual(parseSettings("not json"), DEFAULT_SETTINGS);
-    assert.deepEqual(parseSettings('{"arrowLength": 70, "tolerance": -1, "autoFix": false}'), { arrowLength: 70, decisionArrowLength: 50, tolerance: 2, autoFix: false, autoFixDelay: 1.5, variableLabelGap: 30, keepAnnotationsInLoops: true, fixHappyPath: true, shortBranchActions: 3, entityFirstVariables: true });
-    assert.equal(parseSettings('{"autoFixDelay": 4}').autoFixDelay, 4);
-    assert.equal(parseSettings('{"autoFixDelay": 0}').autoFixDelay, 0, "immediately");
-    assert.equal(parseSettings('{"autoFixDelay": 0.2}').autoFixDelay, 0.2);
-    assert.equal(parseSettings('{"autoFixDelay": -1}').autoFixDelay, 1.5);
+    assert.deepEqual(parseSettings('{"arrowLength": 70, "tolerance": -1, "autoFix": false}'), { ...DEFAULT_SETTINGS, arrowLength: 70 });
+    assert.equal(parseSettings("{}", '{"autoFixDelay": 4}').autoFixDelay, 4);
+    assert.equal(parseSettings("{}", '{"autoFixDelay": 0}').autoFixDelay, 0, "immediately");
+    assert.equal(parseSettings("{}", '{"autoFixDelay": 0.2}').autoFixDelay, 0.2);
+    assert.equal(parseSettings("{}", '{"autoFixDelay": -1}').autoFixDelay, 1.5);
+    assert.equal(parseSettings('{"autoFix": false}').autoFix, DEFAULT_SETTINGS.autoFix, "project file cannot override personal settings");
+});
+
+test("settings split between the project and personal files", () => {
+    const settings = { ...DEFAULT_SETTINGS, arrowLength: 40, autoFix: false, autoFixDelay: 2 };
+    const split = splitSettings(settings);
+
+    assert.deepEqual(split.user, { autoFix: false, autoFixDelay: 2 });
+    assert.deepEqual(split.project, {
+        arrowLength: 40,
+        decisionArrowLength: DEFAULT_SETTINGS.decisionArrowLength,
+        tolerance: DEFAULT_SETTINGS.tolerance,
+        variableLabelGap: DEFAULT_SETTINGS.variableLabelGap,
+        centerLoopContent: DEFAULT_SETTINGS.centerLoopContent,
+        keepAnnotationsInLoops: DEFAULT_SETTINGS.keepAnnotationsInLoops,
+        fixHappyPath: DEFAULT_SETTINGS.fixHappyPath,
+        shortBranchActions: DEFAULT_SETTINGS.shortBranchActions,
+        entityFirstVariables: DEFAULT_SETTINGS.entityFirstVariables
+    });
+    assert.deepEqual(parseSettings(JSON.stringify(split.project), JSON.stringify(split.user)), settings);
 });
 
 test("reports flows that run through other objects", () => {
