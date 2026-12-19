@@ -16,6 +16,8 @@ export interface Settings {
     keepAnnotationsInLoops: boolean;
     /** Lay out decisions' true and false outcomes; when off, they keep the layout the developer drew. */
     fixHappyPath: boolean;
+    /** Stack a flow's input parameters straight above its start event; when off, they stay where the developer put them. */
+    fixParameters: boolean;
     /**
      * A false outcome, error handler, or enumeration or object type outcome with at most this many actions before its
      * end event runs straight down as a whole (0: never).
@@ -38,6 +40,7 @@ export const DEFAULT_SETTINGS: Settings = {
     centerLoopContent: false,
     keepAnnotationsInLoops: true,
     fixHappyPath: true,
+    fixParameters: false,
     shortBranchActions: 3,
     entityFirstVariables: true
 };
@@ -96,6 +99,7 @@ function parseRaw(raw: Record<string, unknown>): Settings {
         centerLoopContent: typeof raw.centerLoopContent === "boolean" ? raw.centerLoopContent : DEFAULT_SETTINGS.centerLoopContent,
         keepAnnotationsInLoops: typeof raw.keepAnnotationsInLoops === "boolean" ? raw.keepAnnotationsInLoops : DEFAULT_SETTINGS.keepAnnotationsInLoops,
         fixHappyPath: typeof raw.fixHappyPath === "boolean" ? raw.fixHappyPath : DEFAULT_SETTINGS.fixHappyPath,
+        fixParameters: typeof raw.fixParameters === "boolean" ? raw.fixParameters : DEFAULT_SETTINGS.fixParameters,
         shortBranchActions:
             typeof raw.shortBranchActions === "number" && Number.isInteger(raw.shortBranchActions) && raw.shortBranchActions >= 0
                 ? raw.shortBranchActions

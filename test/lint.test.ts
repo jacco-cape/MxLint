@@ -79,7 +79,7 @@ test("settings fall back to defaults for missing or invalid values", () => {
 });
 
 test("settings split between the project and personal files", () => {
-    const settings = { ...DEFAULT_SETTINGS, arrowLength: 40, autoFix: false, autoFixDelay: 2 };
+    const settings = { ...DEFAULT_SETTINGS, arrowLength: 40, autoFix: false, autoFixDelay: 2, fixParameters: true };
     const split = splitSettings(settings);
 
     assert.deepEqual(split.user, { autoFix: false, autoFixDelay: 2 });
@@ -91,6 +91,7 @@ test("settings split between the project and personal files", () => {
         centerLoopContent: DEFAULT_SETTINGS.centerLoopContent,
         keepAnnotationsInLoops: DEFAULT_SETTINGS.keepAnnotationsInLoops,
         fixHappyPath: DEFAULT_SETTINGS.fixHappyPath,
+        fixParameters: true,
         shortBranchActions: DEFAULT_SETTINGS.shortBranchActions,
         entityFirstVariables: DEFAULT_SETTINGS.entityFirstVariables
     });

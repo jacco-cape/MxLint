@@ -33,6 +33,10 @@ const MAX_ATTEMPTS = 20000;
 const MAX_BRANCH_SHIFT = 300;
 /** Space between a loop's border and its contents. */
 const LOOP_PADDING = 20;
+/** Space between stacked input parameters. */
+const PARAMETER_GAP = 47;
+/** Space between the lowest parameter and the start event. */
+const PARAMETER_START_GAP = 65;
 /** Space between a loop's border and its contents for tall loops. */
 const LOOP_PADDING_COMPACT = 10;
 /** Extra space between the iterator's label and the contents below it, so Studio Pro's hover badges stay clear of the text. */
@@ -78,6 +82,8 @@ export function fixLayout(doc: FlowDocument, settings: Settings): LayoutResult {
         layoutContainer(doc, graph, loop.$ID, settings, positions, warnings, loop);
     }
     layoutContainer(doc, graph, ROOT, settings, positions, warnings);
+    // After the canvas, which sets where the start event ends up, and before the annotations, which follow their object.
+    if (settings.fixParameters) placeParameters(graph, positions);
 
     moveAttachedAnnotations(doc, graph, positions, originalSizes);
 
@@ -93,6 +99,40 @@ export function fixLayout(doc: FlowDocument, settings: Settings): LayoutResult {
     // Once more: a U-turn picks its side by the other lines, which may only have got their new shape after it.
     updateFlows(graph, settings, moved);
     return { movedObjects: moved.size, warnings };
+}
+
+/**
+ * Stacks the input parameters straight above the start event, centered on it and in the order (top to bottom) they
+ * were in. The stack goes further up when an object of the flow stands in its way.
+ */
+function placeParameters(graph: Graph, positions: Map<string, Point>) {
+    const onCanvas = [...graph.nodes.values()].filter(n => n.container === ROOT).map(n => n.obj);
+    const start = onCanvas.find(o => o.$Type === "Microflows$StartEvent");
+    const parameters = onCanvas
+        .filter(o => o.$Type === "Microflows$MicroflowParameterObject")
+        .sort((a, b) => a.relativeMiddlePoint.y - b.relativeMiddlePoint.y || a.relativeMiddlePoint.x - b.relativeMiddlePoint.x);
+    if (!start || parameters.length === 0) return;
+
+    const center = positions.get(start.$ID) ?? start.relativeMiddlePoint;
+    const obstacles = onCanvas
+        .filter(o => o !== start && isFlowObject(o))
+        .map(o => drawnRect(o, positions.get(o.$ID) ?? o.relativeMiddlePoint));
+    const width = Math.max(...parameters.map(p => p.size.width));
+    const height = parameters.reduce((sum, p) => sum + p.size.height, 0) + PARAMETER_GAP * (parameters.length - 1);
+
+    let bottom = rectAt(start, center).top - PARAMETER_START_GAP;
+    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+        const stack = { left: center.x - width / 2, right: center.x + width / 2, top: bottom - height, bottom };
+        const blocker = obstacles.find(r => r.left < stack.right && stack.left < r.right && r.top < stack.bottom && stack.top < r.bottom);
+        if (!blocker) break;
+        bottom = blocker.top - PARAMETER_GAP;
+    }
+
+    // From the bottom up, so the one that was lowest ends up next to the start event.
+    for (const parameter of [...parameters].reverse()) {
+        positions.set(parameter.$ID, { x: Math.round(center.x), y: Math.round(bottom - parameter.size.height / 2) });
+        bottom -= parameter.size.height + PARAMETER_GAP;
+    }
 }
 
 /**
