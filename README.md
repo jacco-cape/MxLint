@@ -16,6 +16,7 @@ Studio Pro 11.12+ web extension that lints and fixes the layout of microflows an
 | Flows into a merge | Direction and length not checked (rejoins and loop-backs). A flow back to a merge further left becomes a U-turn under (or over) what is in between |
 | Happy flow between two objects with branches | May be longer when that lets both branches stand on their first row next to each other (decisions in a row, or an activity's error handler next to the branch of the decision after it, whose branches are wider than the gap between them) |
 | Any flow except enumeration outcomes | May not run through another object (for curved lines, the curve as Studio Pro draws it) |
+| Loop | Sized around its contents with 20px padding, and around the annotations in it when `keepAnnotationsInLoops` is on. Compact (default): the contents stand beside or below the iterator, whichever makes the loop smaller. With `centerLoopContent`: the iterator stands at the top and the contents below it, with the first row of the loop on the loop's middle line, so the loop is as tall above that row as below it and lines up with the flow around it |
 
 Activities keep Studio Pro's default height of 60px: the fixer sets any other height back to 60, and the check reports
 it.
@@ -38,7 +39,7 @@ everyone formats the same way. `mxlint.user.json` holds your personal settings (
 For example, `mxlint.json`:
 
 ```json
-{ "arrowLength": 20, "decisionArrowLength": 50, "tolerance": 2, "variableLabelGap": 30, "keepAnnotationsInLoops": true, "fixHappyPath": true, "shortBranchActions": 3, "entityFirstVariables": true }
+{ "arrowLength": 20, "decisionArrowLength": 50, "tolerance": 2, "variableLabelGap": 30, "centerLoopContent": false, "keepAnnotationsInLoops": true, "fixHappyPath": true, "shortBranchActions": 3, "entityFirstVariables": true }
 ```
 
 And `mxlint.user.json`:
@@ -81,15 +82,15 @@ the extension API cannot rename a document the way Studio Pro does, updating eve
 - **Fix by hand**: right-click a microflow, nanoflow or rule in the App Explorer and choose *Fix layout*; or
   *Extensions > MxLint > Fix layout of active flow*, or the button in the settings panel. Undo reverts a fix.
   Studio Pro does not show extension menus when right-clicking inside the microflow editor.
-- **Settings panel**: *Extensions > MxLint > Settings* — auto-fix switch and delay, arrow lengths, variable name space, tolerance, and a reset to the defaults.
+- **Settings panel**: *Extensions > MxLint > Settings* — auto-fix switch and delay, arrow lengths, variable name space, tolerance, tall loops, and a reset to the defaults.
 
 The Studio Pro extension API has no way to register keyboard shortcuts, so there is none.
 
 The fixer keeps the start event in place, walks the happy path to the right, puts each unhappy branch below its origin
 (further down past anything in the way, and above only when nothing below fits), places merges where their lines are straightest and clear
 of other objects, lowers a branch row when its line back into a merge would pass under a loop or other object, shapes curved arrows along
-that route (hugging its corners), and sizes loops tightly (20px padding, contents beside or below the iterator, whichever
-is smaller). Parameters, annotations and enumeration outcomes keep their
+that route (hugging its corners), and sizes loops around their contents (20px padding; the contents beside or below the iterator, whichever is
+smaller, or with `centerLoopContent` the iterator at the top and the first row on the loop's middle line). Parameters, annotations and enumeration outcomes keep their
 position relative to the flow.
 
 ## Build & install
