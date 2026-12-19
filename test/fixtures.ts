@@ -16,6 +16,10 @@ export class FlowBuilder {
     start(x = 0, y = 0, into?: Microflows.MicroflowObject[]) {
         return this.add<Microflows.StartEvent>("Microflows$StartEvent", x, y, 20, 20, into);
     }
+    /** An input parameter: a box wider than it is high. */
+    parameter(x: number, y: number, width = 140) {
+        return this.add<Microflows.MicroflowParameterObject>("Microflows$MicroflowParameterObject", x, y, width, 30, this.objects, { name: `Param${this.nextId}` });
+    }
     end(x: number, y: number, into?: Microflows.MicroflowObject[]) {
         return this.add<Microflows.EndEvent>("Microflows$EndEvent", x, y, 20, 20, into);
     }

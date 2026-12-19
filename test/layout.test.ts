@@ -1365,3 +1365,57 @@ test("a decision below whose outcome goes up moves aside and is entered from the
     assert.deepEqual([into.originConnectionIndex, into.destinationConnectionIndex], [2, 3], "out of the bottom, into the left side");
     assert.deepEqual(lintFlowDocument(mf, settings).filter(v => v.elementId === into.$ID), []);
 });
+
+test("input parameters stay where they are unless fixParameters is on", () => {
+    const b = new FlowBuilder();
+    const start = b.start(0, 0);
+    const a1 = b.activity(200, 0);
+    const param = b.parameter(400, 200);
+    b.flow(start, a1);
+    const mf = b.build();
+
+    fixLayout(mf, settings);
+
+    assert.deepEqual(param.relativeMiddlePoint, { x: 400, y: 200 });
+});
+
+test("fixParameters stacks the parameters above the start event, keeping their order", () => {
+    const b = new FlowBuilder();
+    const start = b.start(0, 0);
+    const a1 = b.activity(200, 0);
+    const lower = b.parameter(400, 200);
+    const upper = b.parameter(50, -90, 100);
+    const note = b.annotation(400, 260);
+    b.flow(start, a1);
+    b.annotationFlow(note, lower);
+    const mf = b.build();
+
+    const result = fixLayout(mf, { ...settings, fixParameters: true });
+
+    // Start event top at -10, 65px gap, then 30px parameters with 47px between them.
+    assert.deepEqual(lower.relativeMiddlePoint, { x: 0, y: -90 });
+    assert.deepEqual(upper.relativeMiddlePoint, { x: 0, y: -167 });
+    assert.deepEqual(start.relativeMiddlePoint, { x: 0, y: 0 }, "start event stays where it is");
+    assert.deepEqual(note.relativeMiddlePoint, { x: 0, y: -90 + 60 }, "an annotation follows its parameter");
+    assert.ok(result.movedObjects >= 3);
+
+    // Already in place: nothing moves.
+    assert.equal(fixLayout(mf, { ...settings, fixParameters: true }).movedObjects, 0);
+});
+
+test("fixParameters stacks the parameters above an object that stands above the start event", () => {
+    const b = new FlowBuilder();
+    const start = b.start(0, 0);
+    const a1 = b.activity(200, 0);
+    const blocker = b.activity(0, -80); // not connected, so it stays where it is
+    const lower = b.parameter(400, 200);
+    const upper = b.parameter(50, -90);
+    b.flow(start, a1);
+    const mf = b.build();
+
+    fixLayout(mf, { ...settings, fixParameters: true });
+
+    assert.deepEqual(blocker.relativeMiddlePoint, { x: 0, y: -80 });
+    assert.deepEqual(lower.relativeMiddlePoint, { x: 0, y: -172 });
+    assert.deepEqual(upper.relativeMiddlePoint, { x: 0, y: -249 });
+});

@@ -12,6 +12,7 @@ Studio Pro 11.12+ web extension that lints and fixes the layout of microflows an
 | Branch that ends (reaches no merge) after a branch on the same row that still has to go back to a merge not on the row after it | Goes up, so the row below stays free for that branch and its merge; down when up is taken. Once everything is placed, it goes back down where the spot right under its decision turns out to be free (past that merge and what follows it) |
 | Decision straight below its unhappy flow's origin, with an outcome that goes up | Moves right, next to the origin, so that outcome clears it; the unhappy flow leaves the origin's bottom and enters the decision's left side |
 | Short branch (`false` outcome, error handler, or enumeration / object type outcome, then at most `shortBranchActions` actions and an end event) | The flows inside it continue straight down (or up) as well, end event included. After an enumeration or object type outcome only when its first object was drawn straight below or above the decision; drawn to the side, it continues to the side. A branch that finds no room within a few rows below goes below everything else before it goes up |
+| Input parameters (only with `fixParameters`, off by default) | Stacked straight above the start event, centered on it, in the order they were in from top to bottom. The stack moves further up when an object of the flow stands in its way. Off: they stay where they are |
 | Enumeration / inheritance outcomes | Not checked; the fixer keeps their offset from the decision |
 | Flows into a merge | Direction and length not checked (rejoins and loop-backs). A flow back to a merge further left becomes a U-turn under (or over) what is in between |
 | Happy flow between two objects with branches | May be longer when that lets both branches stand on their first row next to each other (decisions in a row, or an activity's error handler next to the branch of the decision after it, whose branches are wider than the gap between them) |
@@ -35,7 +36,7 @@ Settings live in `mxlint.json` in the app directory. They are your own: add `/mx
 (next to `/project-settings.user.json`) so every developer keeps theirs:
 
 ```json
-{ "arrowLength": 20, "decisionArrowLength": 50, "tolerance": 2, "autoFix": true, "autoFixDelay": 1.5, "variableLabelGap": 30, "keepAnnotationsInLoops": true, "fixHappyPath": true, "shortBranchActions": 3 }
+{ "arrowLength": 20, "decisionArrowLength": 50, "tolerance": 2, "autoFix": true, "autoFixDelay": 1.5, "variableLabelGap": 30, "keepAnnotationsInLoops": true, "fixHappyPath": true, "fixParameters": false, "shortBranchActions": 3 }
 ```
 
 ## Names
@@ -77,7 +78,7 @@ The fixer keeps the start event in place, walks the happy path to the right, put
 (further down past anything in the way, and above only when nothing below fits), places merges where their lines are straightest and clear
 of other objects, lowers a branch row when its line back into a merge would pass under a loop or other object, shapes curved arrows along
 that route (hugging its corners), and sizes loops tightly (20px padding, contents beside or below the iterator, whichever
-is smaller). Parameters, annotations and enumeration outcomes keep their
+is smaller). Annotations and enumeration outcomes (and parameters, unless `fixParameters` is on) keep their
 position relative to the flow.
 
 ## Build & install

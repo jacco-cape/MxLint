@@ -198,6 +198,14 @@ export function renderPane(root: HTMLElement, settings: Settings, handlers: Pane
     const fixHappyToggle = el("label", "switch");
     fixHappyToggle.append(fixHappy, el("span"));
 
+    const fixParameters = el("input") as HTMLInputElement;
+    fixParameters.type = "checkbox";
+    fixParameters.checked = settings.fixParameters;
+    fixParameters.setAttribute("aria-label", "Fix the parameters");
+    fixParameters.onchange = () => change({ fixParameters: fixParameters.checked });
+    const fixParametersToggle = el("label", "switch");
+    fixParametersToggle.append(fixParameters, el("span"));
+
     const shortBranch = numberInput(settings.shortBranchActions, 0, "Short branch");
     shortBranch.step = "1";
     shortBranch.onchange = () => {
@@ -247,6 +255,7 @@ export function renderPane(root: HTMLElement, settings: Settings, handlers: Pane
                 "On: a decision's true outcome continues to the right and its false outcome goes down. Off: both keep the direction and distance you drew from the decision; everything else is still tidied.",
                 fixHappyToggle
             ),
+            row("Fix the parameters", "On: the input parameters are stacked above the start event. Off: they stay where you put them.", fixParametersToggle),
             row("Arrow length", "Gap between connected objects.", field(arrowLength)),
             row("After a decision", "Arrows leaving a decision, which carry its outcome.", field(decisionArrowLength)),
             row("Short branch", "A false outcome, error handler or object type outcome with up to this many actions before its end event runs straight down.", field(shortBranch, "actions")),
@@ -316,7 +325,8 @@ function ruleItems(s: Settings): HTMLElement[] {
         ["Labels", `Variable names under activities, and return values under end events, get ${s.variableLabelGap}px of room below them. A name wider than its activity makes the arrow beside it longer only where needed to keep it 8px from the next label.`],
         ["No lines through objects", "Curved arrows follow the planned route around objects. A branch that would run its line under a loop or other object moves down until it is clear."],
         ["Loops", `Loops are sized tightly around their contents${s.keepAnnotationsInLoops ? " and the annotations in them" : ""}, with the contents beside or below the iterator, whichever makes the loop smaller.`],
-        ["What stays put", "The start event, parameters and free annotations stay where they are. An annotation attached to an object moves along with it."],
+        ["Parameters", s.fixParameters ? "Input parameters are stacked straight above the start event, centered on it, in the order they were in from top to bottom. The stack moves further up when something stands in the way." : "Input parameters stay where they are (fixing the parameters is off)."],
+        ["What stays put", `The start event${s.fixParameters ? "" : ", parameters"} and free annotations stay where they are. An annotation attached to an object moves along with it.`],
         ["When it runs", s.autoFix ? `Automatically, ${s.autoFixDelay}s after your last change to the open flow, or when you press "Fix current flow". Undo (Ctrl+Z) reverts a fix.` : `When you press "Fix current flow" (auto-fix is off). Undo (Ctrl+Z) reverts a fix.`]
     ];
     return rules.map(([title, text]) => {

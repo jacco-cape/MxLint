@@ -70,7 +70,7 @@ test("enumeration outcomes and flows into merges are not checked", () => {
 test("settings fall back to defaults for missing or invalid values", () => {
     assert.deepEqual(parseSettings(null), DEFAULT_SETTINGS);
     assert.deepEqual(parseSettings("not json"), DEFAULT_SETTINGS);
-    assert.deepEqual(parseSettings('{"arrowLength": 70, "tolerance": -1, "autoFix": false}'), { arrowLength: 70, decisionArrowLength: 50, tolerance: 2, autoFix: false, autoFixDelay: 1.5, variableLabelGap: 30, keepAnnotationsInLoops: true, fixHappyPath: true, shortBranchActions: 3, entityFirstVariables: true });
+    assert.deepEqual(parseSettings('{"arrowLength": 70, "tolerance": -1, "autoFix": false}'), { arrowLength: 70, decisionArrowLength: 50, tolerance: 2, autoFix: false, autoFixDelay: 1.5, variableLabelGap: 30, keepAnnotationsInLoops: true, fixHappyPath: true, fixParameters: false, shortBranchActions: 3, entityFirstVariables: true });
     assert.equal(parseSettings('{"autoFixDelay": 4}').autoFixDelay, 4);
     assert.equal(parseSettings('{"autoFixDelay": 0}').autoFixDelay, 0, "immediately");
     assert.equal(parseSettings('{"autoFixDelay": 0.2}').autoFixDelay, 0.2);
